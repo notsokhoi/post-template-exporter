@@ -1,0 +1,15 @@
+{
+  "name": "post-template-exporter",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Figma plugin to export postcard templates into JSON and PNG assets.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "watch": "tsc -w -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@figma/plugin-typings": "^1.118.0",
+    "typescript": "^5.9.3"
+  }
+}

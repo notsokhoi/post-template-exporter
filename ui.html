@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Post Template Exporter</title>
+    <style>
+      :root {
+        font-family: Inter, system-ui, -apple-system, sans-serif;
+      }
+      body {
+        margin: 12px;
+        color: #111827;
+      }
+      h1 {
+        font-size: 16px;
+        margin-bottom: 12px;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      button {
+        border: 1px solid #d1d5db;
+        background: #ffffff;
+        border-radius: 8px;
+        padding: 8px 10px;
+        cursor: pointer;
+      }
+      textarea {
+        width: 100%;
+        min-height: 260px;
+        box-sizing: border-box;
+        border-radius: 8px;
+        border: 1px solid #d1d5db;
+        padding: 8px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+      }
+      #status {
+        margin: 8px 0;
+        font-size: 12px;
+      }
+      .downloads {
+        margin-top: 8px;
+      }
+      .downloads a {
+        display: block;
+        margin: 4px 0;
+        color: #2563eb;
+      }
+      .errors {
+        margin-top: 8px;
+        font-size: 12px;
+        color: #b91c1c;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Post Template Exporter</h1>
+    <div class="actions">
+      <button id="convertSelection">Convert Selection -> JSON</button>
+      <button id="convertPage">Convert Page -> JSON</button>
+      <button id="exportPng">Export PNG Assets</button>
+      <button id="copyJson">Copy JSON</button>
+    </div>
+    <div id="status">Ready.</div>
+    <textarea id="jsonOutput" placeholder="JSON output appears here..."></textarea>
+    <div class="downloads" id="downloads"></div>
+    <div class="errors" id="errors"></div>
+
+    <script>
+      const status = document.getElementById("status");
+      const output = document.getElementById("jsonOutput");
+      const downloads = document.getElementById("downloads");
+      const errors = document.getElementById("errors");
+
+      function setStatus(text) {
+        status.textContent = text;
+      }
+
+      function clearMessages() {
+        downloads.innerHTML = "";
+        errors.innerHTML = "";
+      }
+
+      function send(type) {
+        clearMessages();
+        parent.postMessage({ pluginMessage: { type } }, "*");
+      }
+
+      document.getElementById("convertSelection").onclick = () => {
+        setStatus("Converting selected templates...");
+        send("convert-selection");
+      };
+
+      document.getElementById("convertPage").onclick = () => {
+        setStatus("Converting page templates...");
+        send("convert-page");
+      };
+
+      document.getElementById("exportPng").onclick = () => {
+        setStatus("Exporting PNG assets...");
+        send("export-png");
+      };
+
+      document.getElementById("copyJson").onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(output.value);
+          setStatus("JSON copied to clipboard.");
+        } catch (_error) {
+          setStatus("Unable to copy to clipboard in this environment.");
+        }
+      };
+
+      onmessage = (event) => {
+        const message = event.data.pluginMessage;
+        if (!message) {
+          return;
+        }
+        if (message.type === "json-result") {
+          output.value = message.payload;
+          setStatus(`Done. Parsed ${JSON.parse(message.payload).length} template(s).`);
+          if (message.errors?.length) {
+            errors.innerHTML = message.errors.map((e) => `<div>- ${e}</div>`).join("");
+          }
+          return;
+        }
+        if (message.type === "png-result") {
+          setStatus(`Exported ${message.files.length} PNG file(s).`);
+          for (const file of message.files) {
+            const link = document.createElement("a");
+            link.download = file.name;
+            link.textContent = `Download ${file.name}`;
+            link.href = `data:image/png;base64,${file.bytesBase64}`;
+            downloads.appendChild(link);
+          }
+          return;
+        }
+        if (message.type === "error") {
+          setStatus("Plugin error.");
+          errors.innerHTML = `<div>- ${message.message}</div>`;
+        }
+      };
+    </script>
+  </body>
+</html>

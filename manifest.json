@@ -1,0 +1,14 @@
+{
+  "name": "Post Template Exporter",
+  "id": "post-template-exporter",
+  "api": "1.0.0",
+  "main": "dist/code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "menu": [
+    { "name": "Open Export Panel", "command": "open-ui" },
+    { "name": "Convert Selection to JSON", "command": "convert-selection" },
+    { "name": "Convert Page to JSON", "command": "convert-page" },
+    { "name": "Export PNG Assets", "command": "export-png" }
+  ]
+}
